@@ -2,7 +2,9 @@ from radar_vagas.banco import (
     salvar_vaga,
     buscar_vagas,
     pesquisar_vagas,
-    buscar_vagas_por_tipo
+    buscar_vagas_por_tipo,
+    filtrar_vagas,
+    excluir_vaga
 )
 
 vagas = []
@@ -138,32 +140,58 @@ def pesquisar_vagas_menu():
 
 def filtrar_vagas_menu():
     print("\n===== FILTRAR VAGAS =====")
+
+    print("\nTipos de oportunidade:")
     print("1 - Todas")
     print("2 - Estágio")
     print("3 - Desenvolvedor Júnior")
 
-    opcao = input("Escolha uma opção: ")
+    opcao_tipo = input("Escolha o tipo: ")
 
-    if opcao == "1":
-        resultado = buscar_vagas()
-
-    elif opcao == "2":
-        resultado = buscar_vagas_por_tipo("Estágio")
-
-    elif opcao == "3":
-        resultado = buscar_vagas_por_tipo("Desenvolvedor Júnior")
-
+    if opcao_tipo == "1":
+        tipo = None
+    elif opcao_tipo == "2":
+        tipo = "Estágio"
+    elif opcao_tipo == "3":
+        tipo = "Desenvolvedor Júnior"
     else:
         print("Opção inválida!")
         return
 
-    if not resultado:
-        print("Nenhuma vaga encontrada.")
+    print("\nModalidades:")
+    print("1 - Todas")
+    print("2 - Presencial")
+    print("3 - Híbrido")
+    print("4 - Remoto")
+
+    opcao_modalidade = input("Escolha a modalidade: ")
+
+    if opcao_modalidade == "1":
+        modalidade = None
+    elif opcao_modalidade == "2":
+        modalidade = "Presencial"
+    elif opcao_modalidade == "3":
+        modalidade = "Híbrido"
+    elif opcao_modalidade == "4":
+        modalidade = "Remoto"
+    else:
+        print("Opção inválida!")
         return
 
-    print(f"\nForam encontradas {len(resultado)} oportunidades.")
+    localizacao = input("\nDigite a localização (ou deixe vazio): ").strip()
 
-    for vaga in resultado:
+    if not localizacao:
+        localizacao = None
+
+    resultados = filtrar_vagas(tipo, modalidade, localizacao)
+
+    if not resultados:
+        print("\nNenhuma oportunidade encontrada.")
+        return
+
+    print(f"\nForam encontradas {len(resultados)} oportunidades.")
+
+    for vaga in resultados:
         print("\n========== VAGA ENCONTRADA ==========")
         print(f"ID: {vaga[0]}")
         print(f"Título: {vaga[1]}")
@@ -173,3 +201,41 @@ def filtrar_vagas_menu():
         print(f"Modalidade: {vaga[6]}")
         print(f"Link: {vaga[7]}")
         print("=====================================")
+
+def excluir_vaga_menu():
+    try:
+        id_vaga = int(input("\nDigite o ID da vaga que deseja excluir: "))
+    except ValueError:
+        print("Digite um ID válido!")
+        return
+
+    vagas = buscar_vagas()
+    vaga_encontrada = None
+
+    for vaga in vagas:
+        if vaga[0] == id_vaga:
+            vaga_encontrada = vaga
+            break
+
+    if vaga_encontrada is None:
+        print("Nenhuma vaga encontrada com esse ID.")
+        return
+
+    print("\n===== VAGA SELECIONADA =====")
+    print(f"ID: {vaga_encontrada[0]}")
+    print(f"Título: {vaga_encontrada[1]}")
+    print(f"Empresa: {vaga_encontrada[2]}")
+
+    confirmacao = input(
+        "\nDeseja realmente excluir? (s/n): "
+    ).strip().lower()
+
+    if confirmacao == "s":
+        resultado = excluir_vaga(id_vaga)
+
+        if resultado:
+            print("Vaga excluída com sucesso!")
+        else:
+            print("Não foi possível excluir a vaga.")
+    else:
+        print("Exclusão cancelada.")

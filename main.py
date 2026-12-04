@@ -5,7 +5,8 @@ from radar_vagas.cadastro import (
     cadastrar_vaga,
     listar_vagas,
     pesquisar_vagas_menu,
-    filtrar_vagas_menu
+    filtrar_vagas_menu,
+    excluir_vaga_menu
 )
 
 from radar_vagas.banco import criar_tabela
@@ -23,6 +24,7 @@ def iniciar_radar():
         print("2 - Listar vagas")
         print("3 - Pesquisar vagas")
         print("4 - Filtrar vagas por tipo")
+        print("5 - Excluir vaga")
         print("0 - Sair")
 
         opcao = input("\nEscolha uma opção: ")
@@ -38,6 +40,9 @@ def iniciar_radar():
 
         elif opcao == "4":
             filtrar_vagas_menu()
+
+        elif opcao == "5":
+            excluir_vaga_menu()
 
         elif opcao == "0":
             print("\nEncerrando RadarVagas...")

@@ -103,3 +103,47 @@ def buscar_vagas_por_tipo(tipo):
     conexao.close()
 
     return vagas
+
+def filtrar_vagas(tipo=None, modalidade=None, localizacao=None):
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+
+    consulta = "SELECT * FROM vagas WHERE 1=1"
+    parametros = []
+
+    if tipo:
+        consulta += " AND tipo = ?"
+        parametros.append(tipo)
+
+    if modalidade:
+        consulta += " AND modalidade = ?"
+        parametros.append(modalidade)
+
+    if localizacao:
+        consulta += " AND localizacao LIKE ?"
+        parametros.append(f"%{localizacao}%")
+
+    cursor.execute(consulta, parametros)
+
+    vagas = cursor.fetchall()
+
+    conexao.close()
+
+    return vagas
+
+def excluir_vaga(id_vaga):
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+
+    cursor.execute(
+        "DELETE FROM vagas WHERE id = ?",
+        (id_vaga,)
+    )
+
+    conexao.commit()
+
+    resultado = cursor.rowcount
+
+    conexao.close()
+
+    return resultado
