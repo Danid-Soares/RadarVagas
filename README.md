@@ -84,7 +84,7 @@ RadarVagas/
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/SEU-USUARIO/RadarVagas.git
+git clone https://github.com/Danid-Soares/RadarVagas.git
 ```
 
 ### 2. Entre na pasta do projeto
