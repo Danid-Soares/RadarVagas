@@ -1,14 +1,12 @@
+from datetime import datetime
+
 from radar_vagas.banco import (
     salvar_vaga,
     buscar_vagas,
     pesquisar_vagas,
-    buscar_vagas_por_tipo,
     filtrar_vagas,
     excluir_vaga
 )
-
-vagas = []
-
 
 def cadastrar_vaga():
     titulo = input("Título da vaga: ")
@@ -21,7 +19,7 @@ def cadastrar_vaga():
         print("O nome da empresa é obrigatório!")
         empresa = input("Empresa: ")
 
-    descricao = input("Descrição da vaga: ")
+    descricao = input("Descrição da vaga: ").strip()
     
     while True:
         print("\nTipos de oportunidade:")
@@ -59,16 +57,42 @@ def cadastrar_vaga():
         else:
             print("Opção inválida. Tente novamente.")
 
-    localizacao = input("Localização da vaga: ")
+    localizacao = input("Localização da vaga: ").strip()
 
     link = input("Link da vaga: ")
     while not link.strip():
         print("O link é obrigatório!")
         link = input("Link da vaga: ")
 
-    data_publicacao = input("Data de publicação: ")
-    salario = input("Salário: ")
-    beneficios = input("Benefícios: ")
+    while True:
+        data_publicacao = input("Data de publicação (DD/MM/AAAA): ")
+
+        try:
+            datetime.strptime(data_publicacao, "%d/%m/%Y")
+            break
+        except ValueError:
+            print("Data inválida! Utilize o formato DD/MM/AAAA.")
+
+    while True:
+        salario = input("Salário (opcional): ").strip()
+
+        if not salario:
+            break
+
+        try:
+            valor_salario = float(salario.replace(",", "."))
+
+            if valor_salario < 0:
+                print("O salário não pode ser negativo!")
+                continue
+
+            salario = str(valor_salario)
+            break
+
+        except ValueError:
+            print("Digite um valor numérico válido!")
+
+    beneficios = input("Benefícios: ").strip()
 
     vaga = {
         "titulo": titulo.strip(),
@@ -82,8 +106,6 @@ def cadastrar_vaga():
         "salario": salario,
         "beneficios": beneficios
     }
-
-    vagas.append(vaga)
 
     salvar_vaga(vaga)
 
@@ -207,6 +229,10 @@ def excluir_vaga_menu():
         id_vaga = int(input("\nDigite o ID da vaga que deseja excluir: "))
     except ValueError:
         print("Digite um ID válido!")
+        return
+
+    if id_vaga <= 0:
+        print("O ID deve ser um número positivo!")
         return
 
     vagas = buscar_vagas()

@@ -27,7 +27,7 @@ def iniciar_radar():
         print("5 - Excluir vaga")
         print("0 - Sair")
 
-        opcao = input("\nEscolha uma opção: ")
+        opcao = input("\nEscolha uma opção: ").strip()
 
         if opcao == "1":
             cadastrar_vaga()

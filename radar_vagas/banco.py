@@ -1,4 +1,18 @@
 import sqlite3
+import unicodedata
+
+def normalizar_texto(texto):
+    texto = texto.strip().lower()
+
+    texto = unicodedata.normalize("NFD", texto)
+
+    texto = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Mn"
+    )
+
+    return texto
 
 def conectar_banco():
     conexao = sqlite3.connect("data/radarvagas.db")
@@ -69,25 +83,43 @@ def buscar_vagas():
 
     return vagas
 
+variacoes = {
+    "estagio": ["estagio", "estagiario", "estagiaria"],
+    "estagiario": ["estagiario", "estagio", "estagiaria"],
+    "estagiaria": ["estagiaria", "estagio", "estagiario"]
+}
+
 
 def pesquisar_vagas(termo):
     conexao = conectar_banco()
     cursor = conexao.cursor()
 
-    pesquisa = f"%{termo}%"
-
-    cursor.execute("""
-        SELECT * FROM vagas
-        WHERE titulo LIKE ?
-        OR empresa LIKE ?
-        OR descricao LIKE ?
-    """, (pesquisa, pesquisa, pesquisa))
-
-    vagas = cursor.fetchall()
+    cursor.execute("SELECT * FROM vagas")
+    todas_vagas = cursor.fetchall()
 
     conexao.close()
 
-    return vagas
+    termo = normalizar_texto(termo)
+
+    termos_pesquisa = variacoes.get(termo, [termo])
+
+    vagas_encontradas = []
+
+    for vaga in todas_vagas:
+        titulo = normalizar_texto(vaga[1])
+        empresa = normalizar_texto(vaga[2])
+        descricao = normalizar_texto(vaga[3] or "")
+
+        for palavra in termos_pesquisa:
+            if (
+                palavra in titulo
+                or palavra in empresa
+                or palavra in descricao
+            ):
+                vagas_encontradas.append(vaga)
+                break
+
+    return vagas_encontradas
 
 def buscar_vagas_por_tipo(tipo):
     conexao = conectar_banco()
